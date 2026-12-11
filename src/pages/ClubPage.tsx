@@ -16,10 +16,11 @@ import LoadingPage from '../components/LoadingPage';
 import QuickEventModal from '../components/QuickEventModal';
 import EventInfoModal from '../components/EventInfoModal';
 import TrainerProfileModal from '../components/TrainerProfileModal';
+import BulkSignupModal from '../components/BulkSignupModal';
 import { useAuth } from '../context/AuthContext';
 import { useAdmin } from '../context/AdminContext';
 import { calculateTrainingSlotsForMonth } from '../utils/calendarUtils';
-import { ArrowLeft, User, LogIn, LogOut, Settings, CalendarPlus, CalendarDays } from 'lucide-react';
+import { ArrowLeft, User, LogIn, LogOut, Settings, CalendarPlus, CalendarDays, ListChecks } from 'lucide-react';
 import Button from '../components/ui/Button';
 
 export default function ClubPage() {
@@ -48,6 +49,7 @@ export default function ClubPage() {
   const [showAdminPanel, setShowAdminPanel] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showQuickEventModal, setShowQuickEventModal] = useState(false);
+  const [showBulkSignupModal, setShowBulkSignupModal] = useState(false);
   const [quickEventDate, setQuickEventDate] = useState<Date | null>(null);
   const hasPromptedLogin = useRef(false);
 
@@ -245,6 +247,16 @@ export default function ClubPage() {
           </div>
         ) : (
           <div className="relative">
+            {trainer && (
+              <div className="mb-3 flex justify-end">
+                <Button
+                  onClick={() => setShowBulkSignupModal(true)}
+                  icon={<ListChecks className="w-4 h-4" />}
+                >
+                  Mehrere eintragen
+                </Button>
+              </div>
+            )}
             <div className="bg-white rounded-2xl p-3 md:p-6 border border-kaisho-greyLight shadow-md">
               <TrainingCalendar
                 currentDate={currentMonth}
@@ -342,6 +354,17 @@ export default function ClubPage() {
           clubId={club.id}
           clubName={club.name}
           onClose={() => setShowAuthModal(false)}
+        />
+      )}
+
+      {/* Mehrfach-Eintragung */}
+      {showBulkSignupModal && trainer && (
+        <BulkSignupModal
+          clubId={club.id}
+          trainingDays={trainingDays}
+          initialMonth={currentMonth}
+          onClose={() => setShowBulkSignupModal(false)}
+          onSaved={handleRefreshEntries}
         />
       )}
 
